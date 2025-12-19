@@ -1,0 +1,73 @@
+{% extends 'feed/base.html' %}
+
+{% block content %}
+<div class="row mb-5 justify-content-center">
+    <div class="col-md-10">
+        <div class="d-flex flex-column flex-md-row align-items-center gap-4 gap-md-5">
+            <div class="flex-shrink-0">
+                <img src="{{ target_user.profile.image.url }}" 
+                     class="rounded-circle border" 
+                     style="width: 150px; height: 150px; object-fit: cover; padding: 3px;">
+            </div>
+
+            <div class="flex-grow-1 text-center text-md-start">
+                <div class="d-flex flex-column flex-md-row align-items-center gap-3 mb-3">
+                    <h2 class="fw-light mb-0">{{ target_user.username }}</h2>
+                    
+                    {% if request.user != target_user %}
+                        <a href="{% url 'follow-user' target_user.username %}" 
+                           class="btn btn-sm {% if is_following %}btn-secondary{% else %}btn-primary{% endif %} px-4 fw-bold">
+                            {% if is_following %} Unfollow {% else %} Follow {% endif %}
+                        </a>
+                    {% else %}
+                        <a href="{% url 'edit-profile' %}" class="btn btn-sm btn-light border fw-bold">Edit Profile</a>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex justify-content-center justify-content-md-start gap-4 mb-3">
+                    <span><span class="fw-bold">{{ post_count }}</span> posts</span>
+                    <span><span class="fw-bold">{{ follower_count }}</span> followers</span>
+                    <span><span class="fw-bold">{{ following_count }}</span> following</span>
+                </div>
+                
+                <div class="small">
+                    {% if target_user.first_name %}
+                    <div class="fw-bold">{{ target_user.first_name }}</div>
+                    {% endif %}
+                    <div style="white-space: pre-line;">{{ target_user.profile.bio }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<hr class="mb-0 text-muted">
+
+<div class="d-flex justify-content-center mb-3">
+    <span class="text-dark border-top border-dark pt-2 fw-bold small text-uppercase" style="letter-spacing: 1px; margin-top: -1px;">
+        <i class="fas fa-th"></i> Posts
+    </span>
+</div>
+
+<div class="row g-1 g-md-3">
+    {% for post in posts %}
+    <div class="col-4">
+        <div class="ratio ratio-1x1 position-relative">
+            <img src="{{ post.image.url }}" class="w-100 h-100" style="object-fit: cover;">
+            <a href="#" class="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-25 opacity-0 hover-opacity-100 d-flex justify-content-center align-items-center text-white text-decoration-none">
+                <i class="fas fa-heart me-2"></i> {{ post.total_likes }}
+            </a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <h5 class="fw-bold">No Posts Yet</h5>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+    /* Hover effect for grid items */
+    .hover-opacity-100:hover { opacity: 1 !important; }
+</style>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends 'feed/base.html' %}
+
+{% block content %}
+<style>
+    /* सुझाव बॉक्स के लिए स्टाइल */
+    .suggestions-box {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid #dbdbdb;
+        border-radius: 0 0 8px 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        z-index: 1000;
+        display: none; /* शुरू में छुपा रहेगा */
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .suggestion-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 15px;
+        text-decoration: none;
+        color: #262626;
+        transition: background 0.2s;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .suggestion-item:last-child {
+        border-bottom: none;
+    }
+
+    .suggestion-item:hover {
+        background-color: #fafafa;
+    }
+
+    .suggestion-img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 12px;
+        border: 1px solid #dbdbdb;
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        
+        <h3 class="mb-4 fw-light">Search Users</h3>
+        
+        <form method="GET" action="{% url 'search-users' %}" class="d-flex mb-4 position-relative">
+            
+            <div class="flex-grow-1 position-relative">
+                <input type="text" 
+                       id="live-search-input" 
+                       name="q" 
+                       class="form-control" 
+                       placeholder="Search by username..." 
+                       value="{{ query|default:'' }}" 
+                       autocomplete="off">
+                
+                <div id="suggestions-list" class="suggestions-box"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary ms-2"><i class="fas fa-search"></i></button>
+        </form>
+
+        {% if query %}
+            <h5 class="text-muted mb-3">Results for "{{ query }}"</h5>
+            
+            <div class="bg-white border rounded">
+                {% for result_user in results %}
+                    <div class="d-flex align-items-center justify-content-between p-3 border-bottom">
+                        
+                        <a href="{% url 'user-profile' result_user.username %}" class="d-flex align-items-center text-decoration-none text-dark">
+                            <img src="{{ result_user.profile.image.url }}" class="rounded-circle border me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                            <div>
+                                <div class="fw-bold">{{ result_user.username }}</div>
+                                <small class="text-muted">{{ result_user.first_name }} {{ result_user.last_name }}</small>
+                            </div>
+                        </a>
+                        
+                        <a href="{% url 'user-profile' result_user.username %}" class="btn btn-sm btn-outline-secondary">View</a>
+                    </div>
+                {% empty %}
+                    <div class="p-4 text-center text-muted">
+                        No users found matching "{{ query }}"
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div id="default-search-msg" class="text-center text-muted mt-5">
+                <i class="fas fa-search fs-1 mb-3"></i>
+                <p>Type a username to find friends.</p>
+            </div>
+        {% endif %}
+        
+    </div>
+</div>
+
+<script>
+    const searchInput = document.getElementById('live-search-input');
+    const suggestionsList = document.getElementById('suggestions-list');
+
+    searchInput.addEventListener('keyup', function(e) {
+        const query = e.target.value.trim();
+
+        if (query.length > 0) {
+            fetch(`/search-ajax/?q=${query}`)
+                .then(response => response.json())
+                .then(data => {
+                    suggestionsList.innerHTML = '';
+                    
+                    if (data.results.length > 0) {
+                        suggestionsList.style.display = 'block';
+                        
+                        data.results.forEach(user => {
+                            const item = `
+                                <a href="${user.url}" class="suggestion-item">
+                                    <img src="${user.image}" class="suggestion-img">
+                                    <div>
+                                        <div class="fw-bold" style="font-size: 14px;">${user.username}</div>
+                                        <small class="text-muted" style="font-size: 12px;">View Profile</small>
+                                    </div>
+                                </a>
+                            `;
+                            suggestionsList.innerHTML += item;
+                        });
+                    } else {
+                        suggestionsList.style.display = 'none';
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        } else {
+            suggestionsList.style.display = 'none';
+        }
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!searchInput.contains(e.target) && !suggestionsList.contains(e.target)) {
+            suggestionsList.style.display = 'none';
+        }
+    });
+</script>
+
+{% endblock %}

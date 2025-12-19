@@ -1,0 +1,79 @@
+{% extends "feed/base.html" %}
+
+{% block sidebar %}
+{% endblock %}
+
+{% block mobile_nav %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .main-content {
+        margin-left: 0 !important;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 80vh;
+        padding: 20px !important;
+    }
+    
+    .logo-font {
+        font-family: 'Grand Hotel', cursive;
+        font-size: 40px;
+    }
+    
+    form input[type="text"], 
+    form input[type="password"], 
+    form input[type="email"] {
+        width: 100%;
+        padding: 0.375rem 0.75rem;
+        border: 1px solid #ced4da;
+        border-radius: 0.375rem;
+        display: block;
+        margin-bottom: 5px;
+    }
+</style>
+
+<div class="card p-4 mx-auto shadow-sm" style="max-width: 400px; width: 100%;">
+    
+    <div class="text-center mb-3">
+        <h3 class="logo-font mb-0">FunInsta</h3>
+        <p class="text-muted mt-2" style="font-size: 14px; font-weight: 500;">
+            Sign up to see photos and videos from your friends.
+        </p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="mb-3">
+            {{ field }} 
+            
+            {% if field.help_text %}
+                <small class="form-text text-muted d-block" style="font-size: 11px; margin-top: 2px;">{{ field.help_text }}</small>
+            {% endif %}
+            
+            {% for error in field.errors %}
+                <small class="text-danger d-block mt-1" style="font-size: 12px;">{{ error }}</small>
+            {% endfor %}
+        </div>
+        {% endfor %}
+        
+        <button type="submit" class="btn btn-primary w-100 fw-bold mt-2">Sign Up</button>
+    </form>
+
+    <div class="border-top pt-3 mt-3 text-center">
+        <small class="text-muted">
+            Already have an account? <a href="{% url 'login' %}" class="fw-bold text-primary">Log In</a>
+        </small>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('form input').forEach(input => {
+        input.classList.add('form-control');
+    });
+</script>
+
+{% endblock %}

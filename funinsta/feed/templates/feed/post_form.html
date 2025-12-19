@@ -1,0 +1,20 @@
+{% extends 'feed/base.html' %}
+
+{% block content %}
+<div class="card p-4 shadow-sm">
+    <h3 class="mb-3">Create New Post</h3>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label">Upload Image</label>
+            {{ form.image }} 
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Caption</label>
+            {{ form.caption }}
+        </div>
+        
+        <button type="submit" class="btn btn-primary w-100">Post</button>
+    </form>
+</div>
+{% endblock %}

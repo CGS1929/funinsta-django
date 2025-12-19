@@ -1,0 +1,56 @@
+{% extends "feed/base.html" %}
+
+{% block sidebar %}
+{% endblock %}
+
+{% block mobile_nav %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .main-content {
+        margin-left: 0 !important;  /* Sidebar की जगह हटाएं */
+        display: flex;
+        justify-content: center;    /* Horizontal Center */
+        align-items: center;        /* Vertical Center */
+        min-height: 80vh;           /* Height सेट करें ताकि वर्टिकली सेंटर हो */
+        padding: 20px !important;
+    }
+    /* Logo का फॉन्ट base.html जैसा बनाने के लिए */
+    .login-logo {
+        font-family: 'Grand Hotel', cursive;
+        font-size: 40px;
+    }
+</style>
+
+<div class="card p-4 mx-auto shadow-sm" style="max-width: 400px; width: 100%;">
+    
+    <h3 class="text-center mb-4 login-logo">FunInsta</h3>
+    
+    <form method="POST">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="mb-3">
+            <label class="form-label">{{ field.label }}</label>
+            <input type="{{ field.field.widget.input_type }}" 
+                   name="{{ field.name }}" 
+                   class="form-control" 
+                   required>
+            {% if field.errors %}
+                <small class="text-danger">{{ field.errors|striptags }}</small>
+            {% endif %}
+        </div>
+        {% endfor %}
+        
+        <button type="submit" class="btn btn-primary w-100">Log In</button>
+    </form>
+    
+    <div class="border-top pt-3 mt-3 text-center">
+        <small class="text-muted">
+            Don't have an account? <a href="{% url 'register' %}" class="fw-bold text-primary">Sign Up</a>
+        </small>
+    </div>
+</div>
+
+{% endblock %}
